@@ -1,0 +1,268 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Explainable AI Smart Irrigation Advisor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body{margin:0;font-family:'Segoe UI',sans-serif;background:#f9fdf9;color:#333;scroll-behavior:smooth;transition:background 0.3s,color 0.3s;}
+    body.dark{background:#121212;color:#f0f0f0;}
+    h1,h2,h3{margin:0.5em 0;} section{padding:60px 20px;text-align:center;}
+    .hero{background:linear-gradient(-45deg,#4caf50,#2196f3,#81c784,#64b5f6);background-size:400% 400%;animation:gradientBG 15s ease infinite;color:white;padding:100px 20px;}
+    @keyframes gradientBG{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+    .hero h1{font-size:2.5em;}
+    .btn{padding:12px 24px;margin:10px;border:none;border-radius:6px;cursor:pointer;font-size:1em;transition:transform 0.2s;}
+    .btn:hover{transform:scale(1.05);} .btn-primary{background:#4caf50;color:white;} .btn-secondary{background:#2196f3;color:white;}
+    .card{background:white;border-radius:8px;box-shadow:0 4px 10px rgba(0,0,0,0.1);padding:20px;margin:20px auto;max-width:600px;transition:transform 0.3s;}
+    .card:hover{transform:translateY(-5px);} body.dark .card{background:#1e1e1e;}
+    .form-group{margin:15px 0;} input,select{padding:10px;width:80%;border-radius:6px;border:1px solid #ccc;}
+    .progress-bar{height:20px;background:#ddd;border-radius:10px;overflow:hidden;margin:10px 0;}
+    .progress-fill{height:100%;background:#4caf50;width:0;transition:width 1s;}
+    .counter{font-size:2em;font-weight:bold;margin:10px;}
+    .footer{background:#2196f3;color:white;padding:20px;}
+    .dark-toggle{position:fixed;top:20px;right:20px;background:#333;color:white;border:none;border-radius:50%;width:40px;height:40px;cursor:pointer;}
+    .fade-in{opacity:0;transform:translateY(20px);transition:opacity 1s,transform 1s;}
+    .fade-in.visible{opacity:1;transform:translateY(0);}
+    #toast{visibility:hidden;min-width:250px;background-color:#333;color:#fff;text-align:center;border-radius:4px;padding:16px;position:fixed;z-index:1;left:50%;bottom:30px;transform:translateX(-50%);}
+    #toast.show{visibility:visible;animation:fadein 0.5s,fadeout 0.5s 2.5s;}
+    @keyframes fadein{from{bottom:0;opacity:0;}to{bottom:30px;opacity:1;}}
+    @keyframes fadeout{from{bottom:30px;opacity:1;}to{bottom:0;opacity:0;}}
+  </style>
+</head>
+<body>
+  <button class="dark-toggle"><i class="fas fa-moon"></i></button>
+
+  <section class="hero">
+    <h1><i class="fas fa-seedling"></i> Explainable AI Smart Irrigation Advisor</h1>
+    <p>Transparent AI-powered irrigation recommendations for Indian farmers.</p>
+    <button class="btn btn-primary" onclick="document.getElementById('demo').scrollIntoView()">Try Demo</button>
+    <button class="btn btn-secondary" onclick="document.getElementById('problem').scrollIntoView()">Learn More</button>
+  </section>
+
+  <section id="problem" class="fade-in">
+    <h2>Problem Statement</h2>
+    <p>💧 Water wastage due to over-irrigation</p>
+    <p>🌱 Crop stress due to under-irrigation</p>
+    <p>🤖 Lack of explainable decision support for farmers</p>
+  </section>
+
+  <section id="demo" class="fade-in">
+    <h2>Smart Irrigation Advisor Demo</h2>
+    <div class="card">
+      <div class="form-group"><label>Crop Type:</label><br>
+        <select id="crop"><option>Tomato</option><option>Rice</option><option>Wheat</option><option>Cotton</option><option>Maize</option></select>
+      </div>
+      <div class="form-group"><label>Soil Moisture (%):</label><br><input type="number" id="moisture" value="22"></div>
+      <div class="form-group"><label>Temperature (°C):</label><br><input type="number" id="temperature" value="37"></div>
+      <div class="form-group"><label>Humidity (%):</label><br><input type="number" id="humidity" value="60"></div>
+      <button class="btn btn-primary" onclick="generateRecommendation()">Generate Recommendation</button>
+    </div>
+    <div id="recommendation" class="card"></div>
+  </section>
+
+  <section id="dashboard" class="fade-in">
+    <h2>Explainability Dashboard</h2>
+    <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+    <canvas id="moistureChart" width="400" height="200"></canvas>
+  </section>
+
+  <section class="fade-in">
+    <h2>Weather Simulation</h2>
+    <div class="card" id="weatherCard">🌤️ Current Weather: 34°C, Humidity 55%, Sunny</div>
+  </section>
+
+  <section class="fade-in">
+    <h2>Benefits</h2>
+    <div class="card">💧 Water Saving</div>
+    <div class="card">🤝 Farmer Trust</div>
+    <div class="card">⚡ Lower Electricity Cost</div>
+    <div class="card">🌍 Sustainable Agriculture</div>
+  </section>
+
+  <section class="fade-in">
+    <h2>Impact Metrics</h2>
+    <div class="counter" id="water">0%</div>
+    <div class="counter" id="energy">0%</div>
+    <div class="counter" id="confidence">0%</div>
+    <div class="counter" id="transparency">0%</div>
+  </section>
+
+  <section class="fade-in">
+    <h2>Future Scope</h2>
+    <div class="card">📡 IoT Sensor Integration</div>
+    <div class="card">☁️ Weather API Integration</div>
+    <div class="card">📱 Mobile App</div>
+    <div class="card">🌐 Multilingual Support</div>
+    <div class="card">🧠 Lightweight Machine Learning</div>
+  </section>
+
+  <section class="fade-in">
+    <h2>Hackathon Evaluation Mapping</h2>
+    <p>Innovation & Relevance</p><div class="progress-bar"><div class="progress-fill" style="width:25%"></div></div>
+    <p>Technical Implementation</p><div class="progress-bar"><div class="progress-fill" style="width:30%"></div></div>
+    <p>Feasibility & Scalability</p><div class="progress-bar"><div class="progress-fill" style="width:15%"></div></div>
+    <p>UI/UX & Presentation</p><div class="progress-bar"><div class="progress-fill" style="width:15%"></div></div>
+    <p>Impact & Usefulness</p><div class="progress-bar"><div class="progress-fill" style="width:15%"></div></div>
+  </section>
+
+  <section class="footer">
+    <p>AI for Bharat Hackathon 2026</p>
+    <p>Explainable AI Smart Irrigation Advisor</p>
+  </section>
+
+  <div id="toast">Recommendation Generated!</div>
+
+  <script>
+    // Fade-in on scroll
+    const faders=document.querySelectorAll('.fade-in');
+    const observer=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){entry.target.classList.add('visible');}
+      });
+    });
+    faders.forEach(fader=>{observer.observe(fader);});
+
+    // Dark mode toggle with persistence
+    const darkToggle=document.querySelector('.dark-toggle');
+    const body=document.body;
+    const darkModeKey='darkModeEnabled';
+
+    function setDarkMode(enabled){
+      if(enabled){
+        body.classList.add('dark');
+        darkToggle.innerHTML='<i class="fas fa-sun"></i>';
+      } else {
+        body.classList.remove('dark');
+        darkToggle.innerHTML='<i class="fas fa-moon"></i>';
+      }
+      localStorage.setItem(darkModeKey,enabled);
+    }
+
+    darkToggle.addEventListener('click',()=>{
+      const enabled=body.classList.contains('dark');
+      setDarkMode(!enabled);
+    });
+
+    // Load dark mode preference
+    const savedDarkMode=localStorage.getItem(darkModeKey);
+    if(savedDarkMode==='true'){
+      setDarkMode(true);
+    }
+
+    // Toast notification
+    function showToast(message){
+      const toast=document.getElementById('toast');
+      toast.textContent=message;
+      toast.className='show';
+      setTimeout(()=>{toast.className=toast.className.replace('show','');},3000);
+    }
+
+    // Explainable AI rule engine
+    function generateRecommendation(){
+      const crop=document.getElementById('crop').value;
+      const moisture=Number(document.getElementById('moisture').value);
+      const temperature=Number(document.getElementById('temperature').value);
+      const humidity=Number(document.getElementById('humidity').value);
+
+      let recommendation='';
+      let confidence=0;
+
+      // Simple rule-based logic with explanations
+      if(moisture<30){
+        recommendation='Irrigate now: Soil moisture is low.';
+        confidence=0.9;
+      } else if(moisture>=30 && moisture<=60){
+        recommendation='Soil moisture is adequate. Monitor regularly.';
+        confidence=0.7;
+      } else {
+        recommendation='No irrigation needed: Soil moisture is high.';
+        confidence=0.95;
+      }
+
+      // Adjust recommendation based on temperature
+      if(temperature>35){
+        recommendation+=' High temperature detected, consider irrigating earlier.';
+        confidence=Math.min(confidence+0.05,1);
+      }
+
+      // Adjust recommendation based on humidity
+      if(humidity<40){
+        recommendation+=' Low humidity detected, increase irrigation frequency.';
+        confidence=Math.min(confidence+0.05,1);
+      }
+
+      // Display recommendation
+      const recDiv=document.getElementById('recommendation');
+      recDiv.innerHTML=`<h3>Recommendation</h3><p>${recommendation}</p><p><em>Confidence: ${(confidence*100).toFixed(0)}%</em></p>`;
+
+      // Update dashboard
+      updateDashboard(confidence, moisture);
+
+      // Show toast
+      showToast('Recommendation Generated!');
+    }
+
+    // Dashboard update
+    function updateDashboard(confidence, moisture){
+      // Update progress bar
+      const progressFill=document.getElementById('progress');
+      progressFill.style.width=`${(confidence*100).toFixed(0)}%`;
+
+      // Update chart
+      const ctx=document.getElementById('moistureChart').getContext('2d');
+      if(window.moistureChartInstance){
+        window.moistureChartInstance.data.datasets[0].data.push(moisture);
+        if(window.moistureChartInstance.data.datasets[0].data.length>20){
+          window.moistureChartInstance.data.datasets[0].data.shift();
+        }
+        window.moistureChartInstance.update();
+      } else {
+        window.moistureChartInstance=new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: Array(20).fill(''),
+            datasets: [{
+              label: 'Soil Moisture (%)',
+              data: [moisture],
+              borderColor: 'rgba(76, 175, 80, 1)',
+              backgroundColor: 'rgba(76, 175, 80, 0.2)',
+              fill: true,
+              tension: 0.3
+            }]
+          },
+          options: {
+            animation: false,
+            scales: {
+              y: {beginAtZero: true, max: 100}
+            }
+          }
+        });
+      }
+
+      // Update counters
+      animateCounter('water', confidence*80); // Water saving
+      animateCounter('energy', confidence*70); // Energy saving
+      animateCounter('confidence', confidence*100); // Confidence
+      animateCounter('transparency', confidence*90); // Transparency
+    }
+
+    // Animate counters
+    function animateCounter(id, target){
+      const el=document.getElementById(id);
+      let current=0;
+      const step=Math.ceil(target/50);
+      const interval=setInterval(()=>{
+        current+=step;
+        if(current>=target){
+          current=target;
+          clearInterval(interval);
+        }
+        el.textContent=current.toFixed(0)+'%';
+      },30);
+    }
+  </script>
